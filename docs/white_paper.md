@@ -4,7 +4,7 @@
 
 This paper describes a validated stateful detection layer for sequential intrusion detection. We measure the information loss caused by myopic scoring and demonstrate that a cheap exponential moving average state recovers a large share of the lost predictive information.
 
-In a synthetic short-campaign environment, myopic detection reaches 8.4 percent at 5 percent false-positive rate, while stateful detection reaches 58.9 percent. A Bayesian ceiling reaches 71.2 percent, and a stateful-triggered deep review layer preserves that ceiling while saving 57 percent of compute.
+In a synthetic short-campaign environment, myopic detection reaches 8.4 percent at 5 percent false-positive rate, while stateful detection reaches 58.9 percent. An HMM reference detector given the generator's true transition and emission parameters reaches 71.2 percent, and a stateful-triggered deep review layer matches it while running the HMM on 43 percent of windows. The HMM is a reference point, not an upper bound: under the same protocol a myopic model given only the event index reaches 72.6 percent.
 
 In long-campaign settings, time-based rolling windows and slow memory raise combined detection to 88 percent at matched 5 percent false-positive rate.
 
@@ -22,23 +22,22 @@ Both sides show the same failure mode at different timescales: weak, individuall
 
 Sources: Hugging Face, "Anatomy of a Frontier Lab Agent Intrusion: A Technical Timeline of the July 2026 Incident" (27 July 2026), https://huggingface.co/blog/agent-intrusion-technical-timeline; Hugging Face, "Security incident disclosure, July 2026" (16 July 2026), https://huggingface.co/blog/security-incident-july-2026; OpenAI, "The Hugging Face incident and the road ahead" (August 2026), https://openai.com/index/hugging-face-incident-and-the-road-ahead/, with the accompanying technical incident report; METR and Redwood Research, independent investigation (26 August 2026), https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/; Cloud Security Alliance, "Hugging Face Incident Initial Post Mortem" (27 July 2026), https://cloudsecurityalliance.org/artifacts/hugging-face-ciso-post-mortem.
 
-## 2. Structural Remainder
+## 2. The Detector Diagnostic R_det
 
-We define the structural remainder as:
-
-R = I(S_{t+1}; S_t | E_t) / I(S_{t+1}; S_t, E_t)
-
-where:
-
-- S_t is persistent internal state,
-- E_t is exogenous input,
-- I is mutual information.
-
-In detector form:
+We define one quantity, for this detector, on the event stream:
 
 R_det = I(risk_t; state_{t-1} | features_t) / I(risk_t; state_{t-1}, features_t)
 
-If current features already contain all predictive information, R_det approaches zero. If history resolves ambiguity that current features cannot, R_det is large.
+where:
+
+- risk_t is the true risk label at time t,
+- features_t is the current event vector,
+- state_{t-1} is the detector's accumulated state over that entity's events strictly before t,
+- I is mutual information.
+
+R_det is the share of the predictive information about the risk label that is reachable only through accumulated history, after conditioning on the current event. If current features already contain all predictive information, R_det approaches zero. If history resolves ambiguity that current features cannot, R_det is large.
+
+Note what the conditioning set is and is not. A general remainder of this shape, written over a system's own next state and conditioned on its full exogenous input, is a different quantity: where that input already determines the state, the remainder is zero by construction. R_det conditions only on features_t, the current event, so the entity's prior history is outside the conditioning set and the quantity is non-degenerate. It is a statement about where information sits in the data relative to an external label. It is not a claim about internal causation, carried state, or memory inside any model: a detector that recomputed state_{t-1} from the raw event history at every step would have the same R_det. The state whose contribution is measured here is the detector's own exponential moving average, a per-entity accumulator it maintains across scoring calls (`scripts/memory_severity_scorer.py`).
 
 ## 3. Synthetic Environment
 
@@ -68,7 +67,7 @@ Stateful EMA: current features plus EMA state.
 
 Corrected CUSUM: accumulated severity with slack.
 
-HMM Bayesian ceiling: forward algorithm over known transition and emission structure.
+HMM reference detector: forward algorithm over the generator's true transition and emission structure. A reference point, not an upper bound on achievable detection -- the clock rows below exceed it.
 
 Stateful-triggered HMM: stateful scorer triggers expensive HMM deep review.
 
@@ -81,8 +80,9 @@ Stateful-triggered HMM: stateful scorer triggers expensive HMM deep review.
 | Myopic | 0.084 | 0.0501 |
 | Stateful tau=120 | 0.589 | 0.0503 |
 | CUSUM | 0.596 | 0.0505 |
-| HMM ceiling | 0.712 | 0.0509 |
+| HMM reference (true generator parameters) | 0.712 | 0.0509 |
 | Stateful-triggered HMM | 0.712 | 0.0509 |
+| Myopic + event index (same protocol) | 0.726 | 0.0512 |
 
 Stateful-triggered HMM ran HMM on 43 percent of windows, saving 57 percent compute.
 
@@ -110,11 +110,11 @@ A review pass on 2026-09-09 asked two questions the locked results leave open: c
 
 ### The locked protocols reward a clock
 
-Both locked protocols evaluate on attack campaigns only. Every entity attacks, onsets cluster at a predictable point in the campaign (half of short-campaign onsets fall between events 169 and 195), and the false-positive budget is spent only on windows before onset. Under those conditions the event index is itself a strong detector. A rule that fires when an entity's event count reaches 185, using no features at all, detects 70.9 percent of short-campaign onsets at 5.0 percent FPR. That is above the stateful EMA (58.9 percent) and level with the HMM ceiling (71.2 percent). The same rule beats the fast-or-slow union at the 24h, 36h, and 72h windows of the long protocol and sits within a few points of it at 96h and 120h.
+Both locked protocols evaluate on attack campaigns only. Every entity attacks, onsets cluster at a predictable point in the campaign (half of short-campaign onsets fall between events 169 and 195), and the false-positive budget is spent only on windows before onset. Under those conditions the event index is itself a strong detector. A rule that fires when an entity's event count reaches 185, using no features at all, detects 70.9 percent of short-campaign onsets at 5.0 percent FPR. That is above the stateful EMA (58.9 percent) and level with the HMM reference detector (71.2 percent). Current features plus the event index go further still, to 72.6 percent, above the HMM -- which is why the HMM is reported here as a reference point given the generator's true parameters and not as a ceiling. The same rule beats the fast-or-slow union at the 24h, 36h, and 72h windows of the long protocol and sits within a few points of it at 96h and 120h.
 
 | Protocol | Window | Clock rule fires at event | Clock TPR | Clock FPR | Locked stateful result at 5% FPR |
 |---|---|---:|---:|---:|---|
-| Short campaign | 15 events | 185 | 0.709 | 0.0497 | EMA 0.589, HMM ceiling 0.712 |
+| Short campaign | 15 events | 185 | 0.709 | 0.0497 | EMA 0.589, HMM reference 0.712, myopic + event index 0.726 |
 | Long campaign | 23.8h | 1257 | 0.532 | 0.0470 | fast OR slow 0.43 |
 | Long campaign | 36.0h | 1258 | 0.639 | 0.0482 | fast OR slow 0.51 |
 | Long campaign | 72.1h | 1293 | 0.812 | 0.0408 | fast OR slow 0.73 |

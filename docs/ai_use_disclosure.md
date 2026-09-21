@@ -20,12 +20,12 @@ AI tools were used in this project for:
 Human-led work included:
 
 - identifying the detector memory research question,
-- defining the structural remainder measurement,
+- defining the detector diagnostic,
 - catching the myopic false-positive calibration issue,
 - requiring matched-FPR comparisons,
 - insisting on multi-estimator robustness checks,
 - choosing the locked weak feature generator,
-- deciding to use the HMM as a Bayesian ceiling,
+- deciding to use the HMM as a reference detector,
 - designing the tiered trigger architecture,
 - deciding not to include automated mitigation.
 

@@ -2,7 +2,7 @@
 
 ## Summary
 
-A stateful severity-scoring layer that sits beside an existing per-event intrusion detector and carries an exponential moving average of each entity's history. On a synthetic month-long campaign with four benign entities per attacker, at 5 percent false positives, it catches 52 percent of attacks within 24 hours of the dangerous stage and 92 percent within 120 hours, against 10 and 13 percent for the same model without memory. A sweep over per-event signal strength gives the rule for when the layer is worth adding: memory is most of the detection when the structural remainder proxy R_det is above about 0.89 and the review window is days long, and it adds nothing once the current-event channel already saturates the detector, which happens by an R_det of about 0.60.
+A stateful severity-scoring layer that sits beside an existing per-event intrusion detector and carries an exponential moving average of each entity's history. On a synthetic month-long campaign with four benign entities per attacker, at 5 percent false positives, it catches 52 percent of attacks within 24 hours of the dangerous stage and 92 percent within 120 hours, against 10 and 13 percent for the same model without memory. A sweep over per-event signal strength gives the rule for when the layer is worth adding: memory is most of the detection when the detector diagnostic R_det is above about 0.89 and the review window is days long, and it adds nothing once the current-event channel already saturates the detector, which happens by an R_det of about 0.60.
 
 The project's original headline, 59 percent on a short campaign, turned out to measure entity age rather than memory. The review pass that found that, and the fair protocol that replaced it, are part of this submission. All results are synthetic and are not production claims.
 
@@ -18,17 +18,17 @@ Sources: Hugging Face, "Anatomy of a Frontier Lab Agent Intrusion: A Technical T
 
 ## What was built
 
-The structural remainder in detector form,
+The detector diagnostic,
 
 R_det = I(risk_t; state_{t-1} | features_t) / I(risk_t; state_{t-1}, features_t),
 
-is the share of predictive information about risk that comes from accumulated state after conditioning on the current event. The detector is the practical version of that question: a logistic scorer on the current event plus an EMA state (tau 120 for the fast tier, 2500 for the slow), thresholds set at 5 percent false positives on benign windows, and an optional cascade in which the stateful score triggers an expensive deep review only when it crosses a threshold, which preserved the Bayesian ceiling while running the expensive model on 43 percent of windows.
+is the share of predictive information about risk that comes from accumulated state after conditioning on the current event. The detector is the practical version of that question: a logistic scorer on the current event plus an EMA state (tau 120 for the fast tier, 2500 for the slow), thresholds set at 5 percent false positives on benign windows, and an optional cascade in which the stateful score triggers an expensive deep review only when it crosses a threshold, which matched the HMM reference detector's rate while running the expensive model on 43 percent of windows.
 
 Two scorer classes ship with the project. They maintain per-entity state, match the research pipeline to floating-point precision, and pass five tests that exit non-zero on failure.
 
 ## What was found
 
-**The original protocol rewarded a clock.** It evaluated on attack campaigns only, with onsets clustered late and the false-positive budget spent only before onset. A rule that fires when an entity reaches event 185, using no features, detects 71 percent there, above the EMA's 59 and level with the Bayesian ceiling. The EMA starts at zero and warms up, so its size encodes entity age; remove the warm-up and detection falls to 1 percent. Explicit history without a clock, the last 120 raw events, reaches 20 percent.
+**The original protocol rewarded a clock.** It evaluated on attack campaigns only, with onsets clustered late and the false-positive budget spent only before onset. A rule that fires when an entity reaches event 185, using no features, detects 71 percent there, above the EMA's 59 and level with the HMM reference detector. Current features plus the event index reach 73 percent, above the HMM, so that reference is not a ceiling under this protocol. The EMA starts at zero and warms up, so its size encodes entity age; remove the warm-up and detection falls to 1 percent. Explicit history without a clock, the last 120 raw events, reaches 20 percent.
 
 **With a benign population, memory is real on the long campaign.** Four entities that never attack per attacker, so age is no longer suspicious. The clock collapses to 6 percent at 120 hours. The fast tier holds:
 
@@ -37,7 +37,7 @@ Two scorer classes ship with the project. They maintain per-entity state, match 
 | No memory (myopic) | 0.10 | 0.13 |
 | Entity age only (clock) | 0.01 | 0.06 |
 | Memory layer, fast tier | 0.52 | 0.92 |
-| Memory layer, warm-up removed (no age signal at all) | 0.37 | 0.84 |
+| Memory layer, warm-up removed (no elapsed-time term in the state's level) | 0.37 | 0.84 |
 | Memory layer, risk defined from lateral movement instead | 0.26 | 0.74 |
 | Original headline, attackers only, fast OR slow | 0.43 | 0.88 |
 
@@ -51,7 +51,7 @@ On the short campaign, with a 15-event review window, the same layer reaches onl
 
 Shows:
 
-- A cheap memory layer catches 92 percent of synthetic long-campaign attacks within five days at 5 percent false positives, 84 percent with all age signal removed, against 13 for the same model without memory.
+- A cheap memory layer catches 92 percent of synthetic long-campaign attacks within five days at 5 percent false positives, and 84 percent once the elapsed-time term is divided out of the state's level, against 13 for the same model without memory. Dividing that term out does not leave the state wholly age-blind: for a young entity the normalised state is a mean of few events and is correspondingly noisy, which is why the incident replay gates an entity's first three hours.
 - The advantage survives removing the clock, removing the warm-up prior, and moving the definition of "dangerous" earlier (74 percent at 120 hours with risk from lateral movement).
 - The R_det proxy is well behaved away from its endpoints and, combined with headroom and window length, predicts when the layer is worth adding.
 - The deployable scorer is exact against the research pipeline.

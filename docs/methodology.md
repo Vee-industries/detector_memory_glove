@@ -6,9 +6,9 @@ Measure how much predictive information is lost when intrusion severity scoring 
 
 The work is conducted in a synthetic environment. It does not use real Hugging Face logs.
 
-## 2. Structural Remainder
+## 2. The Detector Diagnostic R_det
 
-We define the detector structural remainder as:
+We define the detector diagnostic as:
 
 R_det = I(risk_t; state_{t-1} | features_t) / I(risk_t; state_{t-1}, features_t)
 
@@ -19,7 +19,7 @@ where:
 - state_{t-1} is the accumulated history before t,
 - I is mutual information.
 
-This measures how much predictive information about risk comes from history after conditioning on current features.
+This measures how much predictive information about risk comes from history after conditioning on current features. It locates information in the data relative to an external label; it is not a claim about internal state or causation inside any model, and it would be unchanged if the detector recomputed state_{t-1} from the raw event history at every step.
 
 ## 3. Synthetic Campaign Generator
 
@@ -111,6 +111,8 @@ For OR-combined detectors, individual channel FPR budgets are lowered so total O
 
 ## 6. Results
 
+The tables in 6.1 and 6.2 are the locked protocols, which evaluate on attack campaigns only. Under those protocols the stateful advantage is carried by entity age rather than accumulated evidence -- see Limitations item 6 and Section 9, where a featureless rule keyed to the event index reaches 0.709 on the short campaign. Read these two tables as the locked baseline that Section 9 corrects, not as the project's result. The fair-setup numbers, under a benign population in which age is not informative, are in 9.4 and 9.5.
+
 ### 6.1 Short Campaign
 
 | Policy | TPR | FPR |
@@ -118,7 +120,7 @@ For OR-combined detectors, individual channel FPR budgets are lowered so total O
 | Myopic | 0.084 | 0.0501 |
 | Stateful tau=120 | 0.589 | 0.0503 |
 | Corrected CUSUM | 0.596 | 0.0505 |
-| HMM ceiling | 0.712 | 0.0509 |
+| HMM reference (true generator parameters) | 0.712 | 0.0509 |
 | Stateful-triggered HMM | 0.712 | 0.0509 |
 
 Stateful-triggered HMM saved 57 percent compute.
