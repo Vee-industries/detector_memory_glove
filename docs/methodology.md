@@ -85,7 +85,7 @@ Slow tau = 2500.
 
 Accumulates severity above a reference level with a slack term.
 
-### HMM Bayesian Ceiling
+### HMM Reference Detector
 
 Forward algorithm over the known five-stage transition structure and fitted emission model.
 
