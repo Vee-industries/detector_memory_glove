@@ -353,11 +353,9 @@ Tests passed for pruning, missing feature keys, and cold-start entities.
 ## 8. Future Work
 
 - Validate on real labeled security data.
-- Add explicit lagged features to test memory irreducibility.
 - Benchmark throughput and memory at scale.
 - Extend to multi-entity streaming production.
 - Measure sensitivity to the benign-to-attacker ratio.
 - Decide, for any deployment, whether entity age should feed the score, and if not, use the bias-corrected state with a non-linear estimator.
-- Test a generator in which per-event features carry more signal, so that accumulated evidence and elapsed time can be separated at a magnitude that matters.
 
 This work is a measurement and validated prototype, not a production claim.

@@ -168,7 +168,7 @@ Edge cases passed:
 
 ## 9. Decomposition Experiments
 
-Added in the 2026-09-09 review pass. Scripts 08, 09, and 10. Generator, seeds, sizes, calibration, and evaluation match scripts 01 and 02 unless stated.
+Added in the 2026-09-09 review pass (scripts 08, 09 and 10) and extended after it (scripts 11 to 17, sections 9.5 to 9.12). Generator, seeds, sizes, calibration, and evaluation match scripts 01 and 02 unless stated.
 
 ### 9.1 State representations
 
@@ -196,7 +196,7 @@ with H(risk) from the empirical test prior, and CE from models fitted on the tra
 
 ### 9.4 Benign-population protocol (script 09)
 
-For every attack campaign, 4 benign entities are generated from the same feature model at stage 0 for the full T = 300 events, in training (200 attack, 800 benign), calibration, and test (10,000 attack, 40000 benign). Benign entities contribute every 15-event window to the false-positive set; attack campaigns contribute pre-onset windows as before; onset windows are unchanged. Thresholds are the 95th percentile of all benign-window maxima on the calibration set. False-positive rate is reported overall and split by source.
+For every attack campaign, 4 benign entities are generated from the same feature model at stage 0 for the full T = 300 events, in training (200 attack, 800 benign), calibration, and test (10,000 attack, 40,000 benign). Benign entities contribute every 15-event window to the false-positive set; attack campaigns contribute pre-onset windows as before; onset windows are unchanged. Thresholds are the 95th percentile of all benign-window maxima on the calibration set. False-positive rate is reported overall and split by source.
 
 ### 9.5 Long-campaign benign-population protocol (script 11)
 
@@ -204,7 +204,7 @@ The locked long protocol (T = 2000, windows 68 to 343 events, benign windows at 
 
 ### 9.6 Risk label at stage 2
 
-Scripts 09 and 11 rerun with `GLOVE_RISK_STAGE=2`. The generator's stage trajectories and features are identical to the locked runs; the risk label, and therefore onset time, pre-onset windows, and training labels, move to the first event at stage 2 or later. Outputs carry the suffix `_risk_stage2`.
+Scripts 09, 11 and 13 rerun with `GLOVE_RISK_STAGE=2`. The generator's stage trajectories and features are identical to the locked runs; the risk label, and therefore onset time, pre-onset windows, and training labels, move to the first event at stage 2 or later. Outputs carry the suffix `_risk_stage2`.
 
 ### 9.7 Signal-strength sweep (script 12)
 

@@ -10,7 +10,7 @@ The clean project folder includes:
 - trained fast and slow models
 - calibrated threshold JSON files
 - five passing test scripts, each exiting non-zero on failure
-- decomposition scripts 08 to 10 with their outputs
+- decomposition and follow-up scripts 08 to 17 with their outputs
 - final pitch and white paper
 
 ## What Is Confirmed
@@ -35,13 +35,12 @@ The clean project folder includes:
 Recommended next steps:
 
 1. Validate against a real intrusion dataset.
-2. Add explicit lagged features to the myopic baseline and measure the remaining delta.
-3. Benchmark events per second with millions of entities.
-4. Test the scorer in a streaming pipeline.
-5. Rerun the heavy sweeps only if the generator or feature model changes.
-6. Measure sensitivity to the benign-to-attacker ratio.
-7. Decide whether entity age should feed the score in any deployment; if not, use the bias-corrected state with a non-linear estimator.
-7a. Key memory on every identity the pipeline can read (pod, credential, source, command-and-control address, target), not only the pod; `outputs/entity_keys.csv` prices each choice.
+2. Benchmark events per second with millions of entities.
+3. Test the scorer in a streaming pipeline.
+4. Rerun the heavy sweeps only if the generator or feature model changes.
+5. Measure sensitivity to the benign-to-attacker ratio.
+6. Decide whether entity age should feed the score in any deployment; if not, use the bias-corrected state with a non-linear estimator.
+7. Key memory on every identity the pipeline can read (pod, credential, source, command-and-control address, target), not only the pod; `outputs/entity_keys.csv` prices each choice.
 8. Decide where the risk label should sit (stage 2 or 3); both are measured under the fair setup.
 9. If validating on real logs, estimate the R_det proxy first: below about 0.6 the memory layer is unlikely to change detection at all.
 
