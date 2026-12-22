@@ -1,6 +1,11 @@
 # Detector Memory Glove
 
-A validated, deployable stateful detector layer for intrusion severity scoring, and a measurement of when memory helps. Synthetic results only; not production claims.
+Per-entity memory for an intrusion severity detector, with deployable scorer code, and a measurement of when memory helps. Synthetic data only; no production claims.
+
+- **Built for:** Apart Research's AI Incident Response Sprint, 11 to 13 September 2026
+- **Status:** complete; five test scripts, each exiting non-zero on failure
+- **Author:** Kevin Vaillancourt, working with an AI assistant (Claude) as an executive-function accommodation; see [AI use](#ai-use)
+- **Licence:** Apache-2.0
 
 ## Read this first
 
@@ -9,7 +14,7 @@ A validated, deployable stateful detector layer for intrusion severity scoring, 
 - **How the numbers were made:** `docs/methodology.md`
 - **Every number, as data:** `outputs/`
 
-## What it is
+## Results
 
 An exponential-moving-average state per entity, scored beside the current event by a logistic model, with thresholds set at 5 percent false positives. On a synthetic month-long campaign with four benign entities per attacker it catches 52 percent of attacks within 24 hours of the dangerous stage and 92 percent within 120 hours, against 10 and 13 percent without memory (script 11, with the fast tier trained on short campaigns as in the locked protocol; scripts 14 to 17 train it on long campaigns and read 55 and 94 percent). A sweep over per-event signal strength shows memory is worth adding when the detector diagnostic R_det is above about 0.89 and the review window is days long, and not once the current-event channel alone saturates the detector.
 
@@ -31,7 +36,7 @@ The share of predictive information about risk that comes from accumulated state
 
 Both keep per-entity state, need `prune_stale_entities()` called on a schedule, and count events rather than wall-clock time (the hour labels assume one event every 21 minutes). The EMA's zero start means its magnitude also encodes entity age; whether that should feed the score is a deployment decision, discussed in the white paper.
 
-## Project structure
+## Repository layout
 
 ```text
 detector_memory_glove/
@@ -54,7 +59,7 @@ detector_memory_glove/
 └── run_all_tests.py
 ```
 
-## How to run
+## Run it
 
 Tests, from the project root (Python 3.10, scikit-learn 1.7.2, scipy):
 
@@ -79,10 +84,19 @@ python scripts/17_bootstrap_intervals.py
 
 `GLOVE_SMOKE=1` runs any of them end to end in about a minute with meaningless numbers. `GLOVE_RISK_STAGE=2` reruns 09, 11, and 13 with the risk label at lateral movement; outputs get a `_risk_stage2` suffix. `GLOVE_REPLOT=1` re-renders the sweep figure from its CSV. Rerun the locked scripts 01 to 07 only if the generator or feature model changes.
 
+## Limits
+
+- Synthetic data only: no real production logs were evaluated, and thresholds are calibrated to the synthetic generator.
+- Under the locked protocols the stateful advantage is carried by elapsed time, which the EMA encodes through its
+  warm-up from zero. Only the benign-population protocol tests accumulated evidence on its own.
+- The benign-population protocols use one mixing ratio, four benign entities per attacker.
+- Detection window length strongly affects long-campaign results.
+- The full list is in `docs/white_paper.md`, section 7.
+
 ## AI use
 
 AI tools were used for code, debugging, mathematical checking, and documentation, with the research direction and decisions human-led. An AI review pass on 2026-09-09, authorised by the author, found the age confound and implemented the fair-setup experiments. Details in `docs/ai_use_disclosure.md`.
 
-## License
+## Licence
 
 Apache License 2.0. Copyright 2026 Kevin Vaillancourt. See `LICENSE` and `NOTICE`.
