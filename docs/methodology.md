@@ -160,7 +160,7 @@ Edge cases passed:
 3. Long-campaign results depend strongly on detection window length.
 4. No real production logs.
 5. Thresholds are calibrated to the synthetic generator.
-6. Under the locked protocols the stateful advantage is carried by elapsed time, which the EMA encodes through its warm-up from zero. Only the benign-population protocol tests accumulated evidence on its own, and there the advantage is modest.
+6. Under the locked protocols the stateful advantage is carried by elapsed time, which the EMA encodes through its warm-up from zero. Only the benign-population protocol tests accumulated evidence on its own, and there the advantage is modest on the short campaign (20.0 percent against 9.7 percent myopic) and large on the long campaign (92.4 percent against 13.3 percent at 120 hours).
 7. R_det is reported through a classifier plug-in proxy that cannot rank state representations when the current-event channel carries almost no information; the ranking comes from conditional information in bits.
 8. The benign-population protocols use one mixing ratio, four benign entities per attacker. Detection at other ratios was not measured.
 9. Risk is labeled from stage 3 (credential access) onward. Foothold and lateral movement are scored as pre-onset, so a page during them counts as a false positive. In the July 2026 incident the May and June activity maps to those stages, and paging on it would have been correct. The decomposition section reports the fair-setup results with the label moved to stage 2.

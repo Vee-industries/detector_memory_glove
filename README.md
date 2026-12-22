@@ -11,7 +11,7 @@ A validated, deployable stateful detector layer for intrusion severity scoring, 
 
 ## What it is
 
-An exponential-moving-average state per entity, scored beside the current event by a logistic model, with thresholds set at 5 percent false positives. On a synthetic month-long campaign with four benign entities per attacker it catches 52 percent of attacks within 24 hours of the dangerous stage and 92 percent within 120 hours, against 10 and 13 percent without memory. A sweep over per-event signal strength shows memory is worth adding when the detector diagnostic R_det is above about 0.89 and the review window is days long, and not once the current-event channel alone saturates the detector.
+An exponential-moving-average state per entity, scored beside the current event by a logistic model, with thresholds set at 5 percent false positives. On a synthetic month-long campaign with four benign entities per attacker it catches 52 percent of attacks within 24 hours of the dangerous stage and 92 percent within 120 hours, against 10 and 13 percent without memory (script 11, with the fast tier trained on short campaigns as in the locked protocol; scripts 14 to 17 train it on long campaigns and read 55 and 94 percent). A sweep over per-event signal strength shows memory is worth adding when the detector diagnostic R_det is above about 0.89 and the review window is days long, and not once the current-event channel alone saturates the detector.
 
 The original short-campaign headline (59 percent) measured entity age, not memory. The pitch and white paper explain how that was found and what replaced it.
 

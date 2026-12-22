@@ -86,7 +86,7 @@ Stateful-triggered HMM: stateful scorer triggers expensive HMM deep review.
 
 Stateful-triggered HMM ran HMM on 43 percent of windows, saving 57 percent compute.
 
-Corrected CUSUM matches the EMA layer (0.596 against 0.589). The EMA layer is preferred for a practical reason, not accuracy: it is learnable. It needs no hand-set reference level or slack term, and the same fitted model absorbs new features. CUSUM was not included in the decomposition experiments below.
+Corrected CUSUM matches the EMA layer (0.596 against 0.589). The EMA layer is preferred for a practical reason, not accuracy: it is learnable. It needs no hand-set reference level or slack term, and the same fitted model absorbs new features. CUSUM was not included in the decomposition experiments of scripts 08 to 10; script 16, below, adds it on the corrected protocol.
 
 ### 5.2 Long campaign
 
@@ -234,6 +234,8 @@ On the short campaign the EMA reads 10.3 percent under the earlier label against
 
 ### What the advantage depends on
 
+Scripts 14 to 17 train the fast tier on long campaigns, where script 11 above trains it on short ones as in the locked protocol, so their unbroken rates (0.55 and 0.94) sit slightly above script 11's (0.524 and 0.924).
+
 `scripts/14_temporal_structure_controls.py` keeps every event and label in place and breaks one thing at a time on the fair long campaign. Cells are no memory / memory.
 
 | Control | 24h | 120h |
@@ -323,7 +325,7 @@ Information share and detection utility can come apart. At the weakest signal th
 
 ### What this changes
 
-The deployable scorer is unchanged and its validation stands. The multi-estimator robustness result stands as a statement about the locked protocol. The compute saving of the stateful-triggered cascade stands. What changes is the claim about mechanism: within the locked protocols the stateful layer is detecting campaign age, and the story of weak per-event features composing into detection through memory is supported only under the benign-population protocol, at a much smaller magnitude. Both halves are reported. In deployment, whether entity age should feed the score is a policy question that depends on whether age is informative about risk in that population; the scorer docstrings now say so.
+The deployable scorer is unchanged and its validation stands. The multi-estimator robustness result stands as a statement about the locked protocol. The compute saving of the stateful-triggered cascade stands. What changes is the claim about mechanism: within the locked protocols the stateful layer is detecting campaign age, and the story of weak per-event features composing into detection through memory is supported only under the benign-population protocol, at a much smaller magnitude on the short campaign and a large one on the long campaign. Both halves are reported. In deployment, whether entity age should feed the score is a policy question that depends on whether age is informative about risk in that population; the scorer docstrings now say so.
 
 ## 6. Validation
 
@@ -342,7 +344,7 @@ Tests passed for pruning, missing feature keys, and cold-start entities.
 3. Detection window length strongly affects long-campaign results.
 4. No real production logs evaluated.
 5. Thresholds are calibrated to the synthetic generator.
-6. Under the locked protocols the stateful advantage is carried by elapsed time, which the EMA encodes through its warm-up from zero. Only the benign-population protocol tests accumulated evidence on its own, and there the advantage is modest.
+6. Under the locked protocols the stateful advantage is carried by elapsed time, which the EMA encodes through its warm-up from zero. Only the benign-population protocol tests accumulated evidence on its own, and there the advantage is modest on the short campaign (20.0 percent against 9.7 percent myopic) and large on the long campaign (92.4 percent against 13.3 percent at 120 hours).
 7. R_det is reported through a classifier plug-in proxy that cannot rank state representations when the current-event channel carries almost no information; the ranking comes from conditional information in bits.
 8. The benign-population protocols use one mixing ratio, four benign entities per attacker. Detection at other ratios was not measured.
 9. Risk is labeled from stage 3 (credential access) onward. Foothold and lateral movement are scored as pre-onset, so a page during them counts as a false positive. In the July 2026 incident the May and June activity maps to those stages, and paging on it would have been correct. The decomposition section reports the fair-setup results with the label moved to stage 2.
